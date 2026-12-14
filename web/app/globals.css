@@ -1,0 +1,75 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --paper: #f3eee6;
+  --paper-raised: #fffaf4;
+  --ink: #1b1814;
+  --muted: #6d655c;
+  --line: rgba(27, 24, 20, 0.12);
+  --ember: #e23c1a;
+  --tide: #0f6b62;
+  --gold: #b9833a;
+  --shadow: 0 18px 40px rgba(70, 42, 18, 0.08);
+}
+
+* { box-sizing: border-box; }
+
+html, body { min-height: 100%; }
+
+body {
+  margin: 0;
+  background:
+    radial-gradient(1200px 500px at 10% -10%, rgba(226, 60, 26, 0.08), transparent 50%),
+    radial-gradient(900px 400px at 100% 0%, rgba(15, 107, 98, 0.07), transparent 45%),
+    var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans), "Segoe UI", sans-serif;
+}
+
+::selection { background: #f3c7b8; }
+
+button, input, textarea, select { font: inherit; }
+
+.font-display {
+  font-family: var(--font-display), Georgia, serif;
+  font-optical-sizing: auto;
+}
+
+.field {
+  width: 100%;
+  border-radius: 1rem;
+  border: 1px solid var(--line);
+  background: white;
+  padding: 0.75rem 0.9rem;
+}
+
+textarea.field { min-height: 5.5rem; resize: vertical; }
+
+.marquee {
+  display: flex;
+  width: max-content;
+  gap: 2.5rem;
+  animation: drift 42s linear infinite;
+}
+
+@keyframes drift { to { transform: translateX(-50%); } }
+
+.rise { animation: rise 0.55s ease both; }
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+.dock { padding-bottom: calc(0.45rem + env(safe-area-inset-bottom)); }
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee, .rise { animation: none; }
+}
+
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}

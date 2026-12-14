@@ -1,0 +1,23 @@
+node_modules/
+.next/
+.expo/
+dist/
+dist-android/
+dist-ios/
+web-build/
+*.tsbuildinfo
+
+.env
+.env.*
+!.env.example
+web/data/db.json
+Core Java.code-workspace
+mobile/ios/
+mobile/android/
+*.jks
+*.keystore
+*.mobileprovision
+*.p8
+*.p12
+*.key
+*.pem
