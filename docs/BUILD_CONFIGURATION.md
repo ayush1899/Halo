@@ -33,4 +33,6 @@ The following variables are reserved for future integrations:
 
 The shared native source is in `mobile/`. The package identifier is `app.halo.delivery` for both platforms. See `mobile/README.md` for development and EAS build commands.
 
-The JavaScript bundles were verified for Android and iOS. This Windows host has no Android SDK and no macOS/Xcode environment; no APK, AAB, `.xcarchive`, or IPA has been generated. EAS release builds require an authenticated Expo account, Android signing configuration, Apple Developer credentials for iOS, and a production HTTPS API URL.
+The JavaScript bundles were verified for Android and iOS. The web order flow was run end-to-end through customer checkout, vendor preparation, and rider delivery-code confirmation.
+
+No APK, AAB, `.xcarchive`, or IPA has been generated. The Android EAS build was attempted and stopped because no Expo account is authenticated. This Windows host also has no Android SDK; local iOS builds require macOS/Xcode. EAS release builds require an authenticated Expo account, Android signing configuration, Apple Developer credentials for iOS, and a deployed production HTTPS API URL. The current API is a local JSON-file prototype and is not deployed.

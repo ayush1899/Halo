@@ -17,10 +17,12 @@ The Halo web application and shared Expo mobile source are usable as multi-role 
 | API health endpoint | PASS |
 | Expo Android JavaScript export | PASS |
 | Expo iOS JavaScript export | PASS |
+| Customer-to-rider browser workflow | PASS |
 | Signed APK / AAB | NOT BUILT |
 | Signed iOS archive / IPA | NOT BUILT |
 | Android SDK | NOT AVAILABLE |
 | macOS / Xcode | NOT AVAILABLE |
+| EAS release build | BLOCKED: Expo account authentication required |
 
 ## Functional
 
@@ -34,6 +36,7 @@ The Halo web application and shared Expo mobile source are usable as multi-role 
 - Vendor product add/edit/remove and shop open/close controls
 - Mobile customer, vendor, rider, and read-only admin flows using the shared API
 - Mobile menu item management and four-digit handover validation
+- Browser end-to-end order flow: customer order, vendor accept/prepare/ready, rider claim/pickup/en-route, verified delivery
 - Session expiry and same-origin API behavior
 
 ## UI-only or mocked

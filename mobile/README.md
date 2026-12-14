@@ -39,4 +39,10 @@ npx eas-cli build --platform ios --profile production
 
 EAS will prompt for Android signing configuration and Apple Developer credentials when required. Never commit signing keys, provisioning profiles, or credentials.
 
-The Windows development environment cannot locally compile iOS. No signed APK, AAB, IPA, or Xcode archive is included until the corresponding cloud/local builds complete.
+For a directly installable test APK, use the `preview` profile:
+
+```powershell
+npx eas-cli build --platform android --profile preview
+```
+
+The Windows development environment cannot locally compile Android without an Android SDK or iOS without macOS/Xcode. No signed APK, AAB, IPA, or Xcode archive is included until the corresponding cloud/local builds complete. A release API must be deployed over HTTPS; the repository's JSON-backed API is not a production host.
