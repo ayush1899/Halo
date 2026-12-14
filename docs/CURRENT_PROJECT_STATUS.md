@@ -18,7 +18,7 @@ The Halo web application and shared Expo mobile source are usable as multi-role 
 | Expo Android JavaScript export | PASS |
 | Expo iOS JavaScript export | PASS |
 | Customer-to-rider browser workflow | PASS |
-| Android preview APK | PASS — ARM64, 20.7 MB, debug-key signed |
+| Android preview APK | PASS — ARM64, 20.7 MB, debug-key signed; offline demo accounts included |
 | Play Store-signed APK / AAB | NOT BUILT |
 | Signed iOS archive / IPA | NOT BUILT |
 | APK signature and package metadata | PASS — `app.halo.delivery` |
@@ -38,10 +38,11 @@ The Halo web application and shared Expo mobile source are usable as multi-role 
 - Shop and customer order isolation
 - Vendor product add/edit/remove and shop open/close controls
 - Mobile customer, vendor, rider, and read-only admin flows using the shared API
+- Offline mobile demo mode for customer, vendor, rider, and admin; sample screens/actions do not require a server
 - Mobile menu item management and four-digit handover validation
 - Browser end-to-end order flow: customer order, vendor accept/prepare/ready, rider claim/pickup/en-route, verified delivery
 - Session expiry and same-origin API behavior
-- Android preview APK: [`build/android/Halo-preview-arm64.apk`](../build/android/Halo-preview-arm64.apk), signed with the generated debug key and requiring a reachable HTTPS API URL
+- Android preview APK: [`build/android/Halo-preview-arm64.apk`](../build/android/Halo-preview-arm64.apk), signed with the generated debug key; live account sign-in still requires a reachable HTTPS API URL
 
 ## UI-only or mocked
 

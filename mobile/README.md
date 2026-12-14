@@ -9,15 +9,18 @@ Halo Mobile is one Expo / React Native application for Android and iOS. It conne
 - Rider online/offline, city selection, delivery actions, and handover-code confirmation
 - Read-only operations overview for administrators
 - Demo account sign-in and customer/vendor/rider registration
+- Offline local demo accounts for customer, vendor, rider, and admin screens
 - Secure device storage for API session tokens and server URL
 
 Payments are still choices recorded by the existing prototype API. No charge is created by the mobile application.
 
+Tap one of the four demo role chips on the sign-in screen to enter immediately without entering an email, password, or server URL. Demo data is built into the app; browsing and sample UI actions are available offline, and edits reset when leaving demo mode. Regular account sign-in and registration still require a reachable HTTPS API.
+
 ## API connection
 
-Copy `.env.example` to `.env` and set `EXPO_PUBLIC_API_URL` to the reachable HTTPS origin of the Halo API.
+For live accounts, copy `.env.example` to `.env` and set `EXPO_PUBLIC_API_URL` to the reachable HTTPS origin of the Halo API.
 
-The login screen also allows a server URL to be saved on-device. Android and iOS release builds require HTTPS; do not send bearer tokens over unencrypted HTTP.
+The login screen has optional server settings for live accounts and also allows a server URL to be saved on-device. Android and iOS release builds require HTTPS; do not send bearer tokens over unencrypted HTTP.
 
 ## Run locally
 
@@ -49,7 +52,7 @@ cd android
 .\gradlew.bat assembleRelease -PreactNativeArchitectures=arm64-v8a --no-daemon --console=plain
 ```
 
-The generated release variant uses the Android debug key. It is suitable for preview installation, not Play Store distribution; configure a private release keystore before producing a production release. The APK needs a reachable HTTPS API URL configured through `EXPO_PUBLIC_API_URL` or the login screen. Device/emulator installation and launch have not been tested.
+The generated release variant uses the Android debug key. It is suitable for preview installation, not Play Store distribution; configure a private release keystore before producing a production release. Local demo accounts work without an API; live account sign-in needs a reachable HTTPS API URL configured through `EXPO_PUBLIC_API_URL` or the login screen. Device/emulator installation and launch have not been tested.
 
 For a directly installable test APK, use the `preview` profile:
 

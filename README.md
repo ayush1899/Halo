@@ -10,6 +10,10 @@ Halo is a hyperlocal commerce prototype with one Next.js web application and one
 
 ## Run the web app
 
+On Windows, double-click [`Start-Halo.bat`](./Start-Halo.bat) to start the web app and open it in your browser. The first run installs web dependencies if they are missing; Node.js is required.
+
+Or run it manually:
+
 ```powershell
 cd web
 npm install
@@ -20,7 +24,7 @@ The web development server is available at `http://localhost:3000`.
 
 ## Run the mobile app
 
-Read [mobile/README.md](./mobile/README.md). Set the API origin to a reachable HTTPS server before signing in. Expo Go can run the JavaScript app for development; signed Android/iOS builds require Expo EAS credentials or the platform build tools.
+Read [mobile/README.md](./mobile/README.md). The mobile demo accounts run on local sample data and do not need a server. Live sign-in requires a reachable HTTPS API. Expo Go can run the JavaScript app for development; signed Android/iOS builds require Expo EAS credentials or the platform build tools.
 
 ## Checks
 

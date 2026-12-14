@@ -29,11 +29,16 @@ export class ApiError extends Error {
 }
 
 export async function getApiUrl() {
-  const url = (await SecureStore.getItemAsync(API_URL_KEY)) || configuredUrl || "";
+  const url = await getSavedApiUrl();
   if (!/^https:\/\/.+/i.test(url)) {
     throw new Error("Set a reachable HTTPS Halo API URL before signing in.");
   }
   return url;
+}
+
+export async function getSavedApiUrl() {
+  const url = (await SecureStore.getItemAsync(API_URL_KEY)) || configuredUrl || "";
+  return url.trim().replace(/\/+$/, "");
 }
 
 export async function saveApiUrl(value: string) {

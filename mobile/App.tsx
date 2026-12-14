@@ -20,6 +20,7 @@ import {
   createProduct,
   deleteProduct,
   getApiUrl,
+  getSavedApiUrl,
   getToken,
   loadCatalog,
   saveApiUrl,
@@ -31,6 +32,7 @@ import {
   updateProduct,
   updateShop,
 } from "./src/api";
+import { applyDemoOrderAction, createDemoCatalog, updateDemoShop } from "./src/demo";
 import {
   CITIES,
   CATEGORY_LABELS,
@@ -119,6 +121,7 @@ export default function App() {
   const [productBlurb, setProductBlurb] = useState("");
   const [productDrafts, setProductDrafts] = useState<Record<string, { name: string; price: string }>>({});
   const [apiUrl, setApiUrl] = useState("");
+  const [isDemo, setIsDemo] = useState(false);
 
   const user = catalog?.user ?? null;
 
@@ -148,7 +151,7 @@ export default function App() {
 
   useEffect(() => {
     let active = true;
-    Promise.all([getToken(), getApiUrl()])
+    Promise.all([getToken(), getSavedApiUrl()])
       .then(async ([savedToken, savedUrl]) => {
         if (!active) return;
         setApiUrl(savedUrl);
@@ -175,7 +178,7 @@ export default function App() {
   }, [refresh]);
 
   useEffect(() => {
-    if (!token || !user) return;
+    if (!token || !user || isDemo) return;
     let active = true;
     const sync = async () => {
       if (AppState.currentState !== "active") return;
@@ -194,7 +197,7 @@ export default function App() {
       clearInterval(timer);
       subscription.remove();
     };
-  }, [token, user?.id, refresh]);
+  }, [token, user?.id, isDemo, refresh]);
 
   const shopById = useMemo(() => new Map((catalog?.shops ?? []).map((shop) => [shop.id, shop])), [catalog?.shops]);
 
@@ -211,6 +214,7 @@ export default function App() {
       setApiUrl(savedUrl);
       const result = await signIn(input);
       await setToken(result.token);
+      setIsDemo(false);
       setAuthToken(result.token);
       const data = await refresh(result.token);
       setPage(data.user.role === "customer" ? "home" : "orders");
@@ -221,12 +225,42 @@ export default function App() {
     }
   };
 
+  const enterDemoMode = (role: Role) => {
+    const data = createDemoCatalog(role);
+    setIsDemo(true);
+    setAuthToken(`demo:${role}`);
+    setCatalog(data);
+    setError("");
+    setCart([]);
+    setSelectedShop(null);
+    setSelectedOrder(null);
+    setSearch("");
+    setCategory("");
+    setNote("");
+    setPayment("upi");
+    setOtpByOrder({});
+    setProductDrafts({});
+    setProductName("");
+    setProductPrice("");
+    setProductBlurb("");
+    setPage(role === "customer" ? "home" : "orders");
+    setSelectedCity(data.user.cityId ?? "bengaluru");
+    setAddress(data.user.address ?? {
+      label: "Home",
+      line: "",
+      area: "",
+      city: cityName(data.user.cityId),
+      landmark: "",
+      phone: data.user.phone ?? "",
+    });
+  };
+
   const doRefresh = async () => {
     if (!token) return;
     setRefreshing(true);
     setError("");
     try {
-      await refresh(token);
+      if (!isDemo) await refresh(token);
     } catch (reason) {
       setError(errorText(reason));
     } finally {
@@ -277,8 +311,15 @@ export default function App() {
     setWorking(true);
     setError("");
     try {
-      await updateOrder(token, order.id, action, otp);
-      await refresh(token);
+      if (isDemo && user && catalog) {
+        setCatalog({
+          ...catalog,
+          orders: catalog.orders.map((item) => item.id === order.id ? applyDemoOrderAction(item, user, action) : item),
+        });
+      } else {
+        await updateOrder(token, order.id, action, otp);
+        await refresh(token);
+      }
       setOtpByOrder((current) => ({ ...current, [order.id]: "" }));
     } catch (reason) {
       setError(errorText(reason));
@@ -296,6 +337,33 @@ export default function App() {
     setWorking(true);
     setError("");
     try {
+      if (isDemo && catalog && user) {
+        const subtotal = cart.reduce((total, item) => total + item.product.price * item.qty, 0);
+        const order: Order = {
+          id: `demo_order_${Date.now()}`,
+          code: `HL-${String(Date.now()).slice(-4)}`,
+          customerId: user.id,
+          customerName: user.name,
+          shopId: selectedShop.id,
+          items: cart.map(({ product, qty }) => ({ productId: product.id, name: product.name, price: product.price, qty })),
+          address: { ...address, phone: address.phone.replace(/\D/g, "") },
+          payment,
+          status: "placed",
+          subtotal,
+          fee: selectedShop.fee,
+          platform: cartPlatformFee,
+          total: subtotal + selectedShop.fee + cartPlatformFee,
+          createdAt: new Date().toISOString(),
+          handoverCode: String(Math.floor(1000 + Math.random() * 9000)),
+          ...(note ? { note } : {}),
+        };
+        setCatalog({ ...catalog, orders: [order, ...catalog.orders] });
+        setCart([]);
+        setSelectedShop(null);
+        setSelectedOrder(order);
+        setPage("orders");
+        return;
+      }
       const result = await createOrder(token, {
         shopId: selectedShop.id,
         items: cart.map(({ product, qty }) => ({ productId: product.id, qty })),
@@ -326,6 +394,26 @@ export default function App() {
     setWorking(true);
     setError("");
     try {
+      if (isDemo && catalog && user?.shopId) {
+        const shop = catalog.shops.find((item) => item.id === user.shopId);
+        if (shop) {
+          setCatalog({
+            ...catalog,
+            products: [...catalog.products, {
+              id: `demo_product_${Date.now()}`,
+              shopId: shop.id,
+              name: productName.trim(),
+              price,
+              blurb: productBlurb.trim(),
+              available: true,
+            }],
+          });
+        }
+        setProductName("");
+        setProductPrice("");
+        setProductBlurb("");
+        return;
+      }
       await createProduct(token, { name: productName.trim(), price, blurb: productBlurb.trim() });
       setProductName("");
       setProductPrice("");
@@ -349,6 +437,13 @@ export default function App() {
     setWorking(true);
     setError("");
     try {
+      if (isDemo && catalog) {
+        setCatalog({
+          ...catalog,
+          products: catalog.products.map((item) => item.id === product.id ? { ...item, name: draft.name.trim(), price } : item),
+        });
+        return;
+      }
       await updateProduct(token, product.id, { name: draft.name.trim(), price });
       await refresh(token);
     } catch (reason) {
@@ -363,6 +458,13 @@ export default function App() {
     setWorking(true);
     setError("");
     try {
+      if (isDemo && catalog) {
+        setCatalog({
+          ...catalog,
+          products: catalog.products.map((item) => item.id === product.id ? { ...item, available: !item.available } : item),
+        });
+        return;
+      }
       await updateProduct(token, product.id, { available: !product.available });
       await refresh(token);
     } catch (reason) {
@@ -382,26 +484,36 @@ export default function App() {
           if (!token) return;
           setWorking(true);
           setError("");
-          void deleteProduct(token, product.id)
-            .then(() => refresh(token))
-            .catch((reason) => setError(errorText(reason)))
-            .finally(() => setWorking(false));
+          if (isDemo && catalog) {
+            setCatalog({ ...catalog, products: catalog.products.filter((item) => item.id !== product.id) });
+            setWorking(false);
+          } else {
+            void deleteProduct(token, product.id)
+              .then(() => refresh(token))
+              .catch((reason) => setError(errorText(reason)))
+              .finally(() => setWorking(false));
+          }
         },
       },
     ]);
   };
 
   const logout = async () => {
-    try {
-      await signOut(token);
-    } catch (reason) {
-      setError(errorText(reason));
-      await setToken(null);
+    if (isDemo) {
+      setIsDemo(false);
+    } else {
+      try {
+        await signOut(token);
+      } catch (reason) {
+        setError(errorText(reason));
+        await setToken(null);
+      }
     }
     setAuthToken(null);
     setCatalog(null);
     setCart([]);
     setSelectedShop(null);
+    setSelectedOrder(null);
     setPage("home");
   };
 
@@ -410,6 +522,10 @@ export default function App() {
     setWorking(true);
     setError("");
     try {
+      if (isDemo && catalog) {
+        setCatalog({ ...catalog, user: { ...user, online: !user.online } });
+        return;
+      }
       const result = await updateMe(token, { online: !user.online });
       setCatalog((current) => (current ? { ...current, user: result.user } : current));
       await refresh(token);
@@ -427,6 +543,10 @@ export default function App() {
     setWorking(true);
     setError("");
     try {
+      if (isDemo && catalog) {
+        setCatalog({ ...catalog, shops: updateDemoShop(catalog.shops, shop.id, !shop.open) });
+        return;
+      }
       await updateShop(token, !shop.open);
       await refresh(token);
     } catch (reason) {
@@ -442,6 +562,10 @@ export default function App() {
     setWorking(true);
     setError("");
     try {
+      if (isDemo && catalog && user) {
+        setCatalog({ ...catalog, user: { ...user, cityId } });
+        return;
+      }
       const result = await updateMe(token, { cityId });
       setCatalog((current) => (current ? { ...current, user: result.user } : current));
       await refresh(token);
@@ -492,6 +616,7 @@ export default function App() {
         setApiUrl={setApiUrl}
         onSaveServer={saveServerUrl}
         onLogin={doLogin}
+        onDemoLogin={enterDemoMode}
         error={error}
         working={working}
       />
@@ -507,7 +632,7 @@ export default function App() {
       <View style={styles.topbar}>
         <View>
           <Text style={styles.brand}>halo<Text style={styles.logoDot}>.</Text></Text>
-          <Text style={styles.topbarMeta}>{roleLabels[role]} · {user.name}</Text>
+          <Text style={styles.topbarMeta}>{isDemo ? "Local demo" : roleLabels[role]} · {user.name}</Text>
         </View>
         {role === "customer" && cart.length > 0 ? (
           <Pressable onPress={() => setPage("checkout")} style={styles.cartButton} accessibilityLabel={`Cart with ${cart.length} items`}>
@@ -559,6 +684,7 @@ export default function App() {
         ) : page === "account" ? (
           <AccountScreen
             user={user}
+            isDemo={isDemo}
             apiUrl={apiUrl}
             setApiUrl={setApiUrl}
             onSaveServer={saveServerUrl}
@@ -615,6 +741,7 @@ function LoginScreen({
   setApiUrl,
   onSaveServer,
   onLogin,
+  onDemoLogin,
   error,
   working,
 }: {
@@ -622,6 +749,7 @@ function LoginScreen({
   setApiUrl: (value: string) => void;
   onSaveServer: () => void;
   onLogin: (input: Parameters<typeof signIn>[0]) => Promise<void>;
+  onDemoLogin: (role: Role) => void;
   error: string;
   working: boolean;
 }) {
@@ -636,6 +764,7 @@ function LoginScreen({
   const [cityId, setCityId] = useState("bengaluru");
   const [area, setArea] = useState("");
   const [vehicle, setVehicle] = useState("Bike");
+  const [showServerSettings, setShowServerSettings] = useState(false);
 
   const submit = () => {
     const input = {
@@ -691,32 +820,40 @@ function LoginScreen({
               ) : null}
             </>
           ) : null}
-          <Input label="Email" value={email} onChangeText={setEmail} placeholder="you@example.com" keyboardType="email-address" autoCapitalize="none" />
-          <Input label="Password" value={password} onChangeText={setPassword} placeholder="At least 6 characters" secureTextEntry />
-          {error ? <Banner text={error} /> : null}
-          <PrimaryButton label={working ? "Please wait…" : mode === "login" ? "Sign in" : "Create account"} onPress={submit} disabled={working} />
           {mode === "login" ? (
             <View style={styles.demoBox}>
               <Text style={styles.demoTitle}>Try a demo account</Text>
+              <Text style={styles.smallMuted}>Open any role instantly. Demo mode works without a server.</Text>
               <View style={styles.wrapRow}>
                 {(["customer", "vendor", "rider", "admin"] as Role[]).map((item) => (
                   <Chip key={item} label={roleLabels[item]} selected={false} onPress={() => {
                     const demo = DEMO_ACCOUNTS[item];
                     setEmail(demo.email);
                     setPassword(demo.password);
-                    void onLogin({ mode: "login", ...demo });
+                    onDemoLogin(item);
                   }} />
                 ))}
               </View>
             </View>
           ) : null}
+          <Input label="Email" value={email} onChangeText={setEmail} placeholder="you@example.com" keyboardType="email-address" autoCapitalize="none" />
+          <Input label="Password" value={password} onChangeText={setPassword} placeholder="At least 6 characters" secureTextEntry />
+          {error ? <Banner text={error} /> : null}
+          <PrimaryButton label={working ? "Please wait…" : mode === "login" ? "Sign in" : "Create account"} onPress={submit} disabled={working} />
+          {mode === "login" ? (
+            <Pressable onPress={() => setShowServerSettings((value) => !value)} style={styles.textAction}>
+              <Text style={styles.textActionLabel}>{showServerSettings ? "− Hide live server settings" : "Connect to a live Halo server (optional)"}</Text>
+            </Pressable>
+          ) : null}
         </View>
-        <View style={styles.serverCard}>
-          <Text style={styles.label}>Halo API server</Text>
-          <Input label="" value={apiUrl} onChangeText={setApiUrl} placeholder="https://your-halo-server.example" autoCapitalize="none" keyboardType="url" />
-          <Text style={styles.smallMuted}>Use a reachable HTTPS URL for the Halo API.</Text>
-          <SecondaryButton label="Save server address" onPress={onSaveServer} />
-        </View>
+        {showServerSettings && mode === "login" ? (
+          <View style={styles.serverCard}>
+            <Text style={styles.label}>Halo API server</Text>
+            <Input label="" value={apiUrl} onChangeText={setApiUrl} placeholder="https://your-halo-server.example" autoCapitalize="none" keyboardType="url" />
+            <Text style={styles.smallMuted}>A reachable HTTPS API is only needed for live sign-in. Demo accounts run locally.</Text>
+            <SecondaryButton label="Save server address" onPress={onSaveServer} />
+          </View>
+        ) : null}
       </ScrollView>
     </KeyboardAvoidingView>
   );
@@ -1168,6 +1305,7 @@ function OrderCard({
 
 function AccountScreen({
   user,
+  isDemo,
   apiUrl,
   setApiUrl,
   onSaveServer,
@@ -1176,6 +1314,7 @@ function AccountScreen({
   working,
 }: {
   user: User;
+  isDemo: boolean;
   apiUrl: string;
   setApiUrl: (value: string) => void;
   onSaveServer: () => void;
@@ -1204,12 +1343,19 @@ function AccountScreen({
           {working ? <ActivityIndicator color={COLORS.brand} /> : null}
         </View>
       ) : null}
-      <View style={styles.serverCard}>
-        <Text style={styles.cardTitle}>API connection</Text>
-        <Text style={styles.smallMuted}>Change this to the deployed Halo server URL on a physical device.</Text>
-        <Input label="Server address" value={apiUrl} onChangeText={setApiUrl} placeholder="https://api.example.com" autoCapitalize="none" keyboardType="url" />
-        <SecondaryButton label="Save server address" onPress={onSaveServer} />
-      </View>
+      {isDemo ? (
+        <View style={styles.serverCard}>
+          <Text style={styles.cardTitle}>Local demo mode</Text>
+          <Text style={styles.smallMuted}>This sample works without a server. Changes are temporary and reset when you leave demo mode.</Text>
+        </View>
+      ) : (
+        <View style={styles.serverCard}>
+          <Text style={styles.cardTitle}>API connection</Text>
+          <Text style={styles.smallMuted}>Change this to the deployed Halo server URL on a physical device.</Text>
+          <Input label="Server address" value={apiUrl} onChangeText={setApiUrl} placeholder="https://api.example.com" autoCapitalize="none" keyboardType="url" />
+          <SecondaryButton label="Save server address" onPress={onSaveServer} />
+        </View>
+      )}
       <PrimaryButton label="Sign out" onPress={onLogout} secondary />
     </View>
   );
