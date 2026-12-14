@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { cityById } from "@/lib/catalog";
+import { demoCredentials } from "../../shared/demo";
 import { haversine, matchCity, nearestCity, priceOrder } from "@/lib/logic";
 import type { Address, CartItem, Order, Payment, Product, PublicUser, Role, Shop } from "@/lib/types";
 
@@ -42,7 +43,7 @@ type HaloContextValue = {
   setQuery: (value: string) => void;
   login: (email: string, password: string) => Promise<PublicUser>;
   register: (input: Record<string, unknown>) => Promise<PublicUser>;
-  enterDemo: (role: Role) => Promise<PublicUser>;
+  enterDemo: (role: Role, cityId: string) => Promise<PublicUser>;
   logout: () => Promise<void>;
   locate: () => Promise<boolean>;
   setCity: (id: string) => void;
@@ -61,13 +62,6 @@ type HaloContextValue = {
 };
 
 const HaloContext = createContext<HaloContextValue | null>(null);
-
-const DEMOS: Record<Role, string> = {
-  customer: "aanya@halo.app",
-  vendor: "rohit@halo.app",
-  rider: "imran@halo.app",
-  admin: "leela@halo.app",
-};
 
 export function HaloProvider({ children }: { children: React.ReactNode }) {
   const [booting, setBooting] = useState(true);
@@ -205,7 +199,13 @@ export function HaloProvider({ children }: { children: React.ReactNode }) {
     return data.user as PublicUser;
   };
 
-  const enterDemo = (role: Role) => login(DEMOS[role], "halo123");
+  const enterDemo = (role: Role, demoCityId: string) => {
+    const credentials = demoCredentials(role, demoCityId);
+    return login(credentials.email, credentials.password).then((next) => {
+      setCity(credentials.cityId);
+      return next;
+    });
+  };
 
   const logout = async () => {
     try {

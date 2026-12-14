@@ -14,7 +14,7 @@ Halo Mobile is one Expo / React Native application for Android and iOS. It conne
 
 Payments are still choices recorded by the existing prototype API. No charge is created by the mobile application.
 
-Tap one of the four demo role chips on the sign-in screen to enter immediately without entering an email, password, or server URL. Demo data is built into the app; browsing and sample UI actions are available offline, and edits reset when leaving demo mode. Regular account sign-in and registration still require a reachable HTTPS API.
+Choose one of the eight cities and tap a demo role to enter immediately without entering an email, password, or server URL. Each city has its own sample customer, shop, and rider, plus shared local shop menus and order examples; the admin sees every city. The same catalogue, photo URLs, and demo accounts seed the web experience. Browsing and sample UI actions do not require an API; photos load from Unsplash when an internet connection is available. Edits reset when leaving demo mode. Regular account sign-in and registration still require a reachable HTTPS API.
 
 ## API connection
 

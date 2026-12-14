@@ -1,3 +1,5 @@
+import { CATEGORIES, CITIES } from "../shared/catalog";
+
 export type Role = "customer" | "vendor" | "rider" | "admin";
 export type Payment = "upi" | "card" | "cash";
 export type OrderAction =
@@ -46,6 +48,7 @@ export type Shop = {
   open: boolean;
   blurb: string;
   vendorId: string;
+  image?: string;
 };
 
 export type Product = {
@@ -55,6 +58,7 @@ export type Product = {
   price: number;
   blurb: string;
   available: boolean;
+  image?: string;
 };
 
 export type OrderItem = {
@@ -98,31 +102,6 @@ export type CartLine = {
   qty: number;
 };
 
-export const CITIES = [
-  { id: "bengaluru", name: "Bengaluru" },
-  { id: "mumbai", name: "Mumbai" },
-  { id: "delhi", name: "Delhi" },
-  { id: "hyderabad", name: "Hyderabad" },
-  { id: "pune", name: "Pune" },
-  { id: "chennai", name: "Chennai" },
-  { id: "jaipur", name: "Jaipur" },
-  { id: "kolkata", name: "Kolkata" },
-] as const;
+export { CITIES };
 
-export const CATEGORY_LABELS: Record<string, string> = {
-  food: "Food",
-  books: "Books",
-  gifts: "Gifts",
-  stationery: "Stationery",
-  grocery: "Grocery",
-  pharmacy: "Pharmacy",
-  flowers: "Flowers",
-  bakery: "Bakery",
-};
-
-export const DEMO_ACCOUNTS: Record<Role, { email: string; password: string }> = {
-  customer: { email: "aanya@halo.app", password: "halo123" },
-  vendor: { email: "rohit@halo.app", password: "halo123" },
-  rider: { email: "imran@halo.app", password: "halo123" },
-  admin: { email: "leela@halo.app", password: "halo123" },
-};
+export const CATEGORY_LABELS = Object.fromEntries(CATEGORIES.map(({ id, label }) => [id, label]));

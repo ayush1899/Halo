@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+import { CITIES, demoCredentials } from "./catalog";
 
 const base = process.env.HALO_URL ?? "http://127.0.0.1:3000";
 
@@ -26,7 +27,15 @@ describe("live api", () => {
   it("hides the handover code from the rider and rejects a wrong code", async () => {
     const customer = await login("aanya@halo.app");
     const vendor = await login("rohit@halo.app");
-    const rider = await login("imran@halo.app");
+    const email = `flow_rider_${Date.now()}@halo.app`;
+    const registeredRider = await api("auth", {
+      method: "POST",
+      body: JSON.stringify({ mode: "register", role: "rider", name: "Flow Rider", email, password: "halo123", cityId: "bengaluru", vehicle: "Bike" }),
+    });
+    assert.equal(registeredRider.status, 200);
+    const rider = registeredRider.data as { token: string };
+    const online = await api("me", { method: "PATCH", body: JSON.stringify({ online: true }) }, rider.token);
+    assert.equal(online.status, 200);
     const catalog = await api("catalog", {}, customer.token);
     const product = catalog.data.products.find((item: { shopId: string; available: boolean }) => item.shopId === "shop_bengaluru_food" && item.available);
     const placed = await api("orders", {
@@ -96,5 +105,34 @@ describe("live api", () => {
     const foreign = catalog.data.products.find((product: { shopId: string }) => product.shopId !== "shop_bengaluru_food");
     const result = await api(`products/${foreign.id}`, { method: "PATCH", body: JSON.stringify({ price: 1 }) }, vendor.token);
     assert.equal(result.status, 404);
+  });
+
+  it("serves matching city-specific demo profiles, photos, menus, and orders", async () => {
+    for (const city of CITIES) {
+      const customer = await login(demoCredentials("customer", city.id).email);
+      const vendor = await login(demoCredentials("vendor", city.id).email);
+      const rider = await login(demoCredentials("rider", city.id).email);
+      const [customerCatalog, vendorCatalog, riderCatalog] = await Promise.all([
+        api("catalog", {}, customer.token),
+        api("catalog", {}, vendor.token),
+        api("catalog", {}, rider.token),
+      ]);
+
+      assert.equal(customerCatalog.status, 200);
+      assert.equal(customerCatalog.data.user.cityId, city.id);
+      assert.equal(customerCatalog.data.shops.length, 64);
+      assert.equal(customerCatalog.data.products.length, 256);
+      assert.ok(customerCatalog.data.shops.every((shop: { image?: string }) => Boolean(shop.image)));
+      assert.ok(customerCatalog.data.products.every((product: { image?: string }) => Boolean(product.image)));
+      assert.equal(vendorCatalog.data.user.shopId, `shop_${city.id}_food`);
+      assert.ok(vendorCatalog.data.orders.some((order: { status: string }) => order.status === "placed"));
+      assert.equal(riderCatalog.data.user.cityId, city.id);
+      assert.ok(riderCatalog.data.orders.some((order: { status: string }) => order.status === "ready"));
+    }
+
+    const admin = await login(demoCredentials("admin").email);
+    const adminCatalog = await api("catalog", {}, admin.token);
+    assert.ok(adminCatalog.data.people.length >= CITIES.length * 3 + 1);
+    assert.equal(adminCatalog.data.orders.filter((order: { id: string }) => order.id.startsWith("ord_demo_")).length, CITIES.length * 4);
   });
 });

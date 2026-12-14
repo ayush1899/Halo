@@ -1,6 +1,6 @@
 import { randomInt } from "crypto";
 import { NextResponse } from "next/server";
-import { CATEGORIES, cityById } from "@/lib/catalog";
+import { CATEGORIES, COVERS, cityById } from "@/lib/catalog";
 import { withDb } from "@/lib/db";
 import { acceptHandover, applyAction, priceOrder, type Actor } from "@/lib/logic";
 import { newId, newToken, verifyPassword, hashPassword } from "@/lib/password";
@@ -183,6 +183,7 @@ function register(db: Db, body: Record<string, unknown>) {
       open: true,
       blurb: category.blurb,
       vendorId: user.id,
+      image: COVERS[category.id],
     });
     category.menu.forEach((item, index) => {
       db.products.push({
@@ -192,6 +193,7 @@ function register(db: Db, body: Record<string, unknown>) {
         price: item.price,
         blurb: item.blurb,
         available: true,
+        image: COVERS[category.id],
       });
     });
   }
@@ -295,6 +297,7 @@ function addProduct(db: Db, req: Request, body: Record<string, unknown>) {
     price: Math.round(price),
     blurb: clean(body.blurb, 140),
     available: true,
+    image: COVERS[shop.category],
   };
   db.products.push(product);
   return { product };

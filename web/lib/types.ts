@@ -75,6 +75,7 @@ export type Shop = {
   open: boolean;
   blurb: string;
   vendorId: string;
+  image?: string;
 };
 
 export type Product = {
@@ -84,6 +85,7 @@ export type Product = {
   price: number;
   blurb: string;
   available: boolean;
+  image?: string;
 };
 
 export type OrderItem = {

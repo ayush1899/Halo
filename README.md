@@ -24,7 +24,7 @@ The web development server is available at `http://localhost:3000`.
 
 ## Run the mobile app
 
-Read [mobile/README.md](./mobile/README.md). The mobile demo accounts run on local sample data and do not need a server. Live sign-in requires a reachable HTTPS API. Expo Go can run the JavaScript app for development; signed Android/iOS builds require Expo EAS credentials or the platform build tools.
+Web and mobile demos use the same eight-city catalogue, category photos, shop menus, role profiles, and sample order history. Choose a city and role on the web sign-in screen; in the APK, choose a demo city and tap a role to open its local interface without a server. Live sign-in requires a reachable HTTPS API. Read [mobile/README.md](./mobile/README.md) for mobile setup.
 
 ## Checks
 

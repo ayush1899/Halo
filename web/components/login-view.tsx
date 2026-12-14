@@ -3,7 +3,7 @@
 import { FormEvent, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Bike, LayoutDashboard, Store, UserRound } from "lucide-react";
-import { CATEGORIES, CITIES } from "@/lib/catalog";
+import { CATEGORIES, CITIES, demoProfileFor } from "@/lib/catalog";
 import { homeFor, useHalo } from "./halo";
 import { Wordmark } from "./mark";
 import { Button, cn } from "./ui";
@@ -16,6 +16,7 @@ export function LoginView() {
   const router = useRouter();
   const [creating, setCreating] = useState(false);
   const [role, setRole] = useState<Role>("customer");
+  const [demoCityId, setDemoCityId] = useState("bengaluru");
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
   const [email, setEmail] = useState("");
@@ -147,22 +148,28 @@ export function LoginView() {
           ) : (
             <>
               <div className="mt-6 grid gap-2">
+                <label className="grid gap-1.5 text-xs uppercase tracking-[0.14em] text-[var(--muted)]">
+                  Demo city
+                  <select value={demoCityId} onChange={(event) => setDemoCityId(event.target.value)} className="field text-sm normal-case tracking-normal">
+                    {CITIES.map((city) => <option key={city.id} value={city.id}>{city.name}</option>)}
+                  </select>
+                </label>
                 {[
-                  { role: "customer" as const, name: "Aanya Shah", caption: "Customer · order from shops near you", icon: UserRound },
-                  { role: "vendor" as const, name: "Rohit Menon", caption: "Shop · Saffron & Rye, Indiranagar", icon: Store },
-                  { role: "rider" as const, name: "Imran Qureshi", caption: "Rider · scooter, Bengaluru", icon: Bike },
-                  { role: "admin" as const, name: "Leela Iyer", caption: "Operations · every city, every order", icon: LayoutDashboard },
+                  { role: "customer" as const, caption: "Customer · shop the local neighbourhood", icon: UserRound },
+                  { role: "vendor" as const, caption: "Shop · manage local orders and menu", icon: Store },
+                  { role: "rider" as const, caption: "Rider · manage deliveries in this city", icon: Bike },
+                  { role: "admin" as const, caption: "Operations · every city, every order", icon: LayoutDashboard },
                 ].map((demo) => (
-                  <button key={demo.role} type="button" disabled={pending} onClick={() => void run(() => enterDemo(demo.role))} className="flex items-center gap-3 rounded-[22px] border border-[var(--line)] bg-[var(--paper-raised)] px-3 py-3 text-left transition hover:-translate-y-0.5 hover:border-[var(--ink)] disabled:opacity-50">
+                  <button key={demo.role} type="button" disabled={pending} onClick={() => void run(() => enterDemo(demo.role, demoCityId))} className="flex items-center gap-3 rounded-[22px] border border-[var(--line)] bg-[var(--paper-raised)] px-3 py-3 text-left transition hover:-translate-y-0.5 hover:border-[var(--ink)] disabled:opacity-50">
                     <span className="grid h-11 w-11 place-items-center rounded-2xl bg-[#f6d6c8]"><demo.icon size={18} /></span>
                     <span>
-                      <span className="block text-sm font-medium">{demo.name}</span>
+                      <span className="block text-sm font-medium">{demoProfileFor(demo.role, demoCityId)?.name}</span>
                       <span className="block text-xs text-[var(--muted)]">{demo.caption}</span>
                     </span>
                   </button>
                 ))}
               </div>
-              <p className="mt-3 text-xs text-[var(--muted)]">Demo password for each account: halo123. Orders stay on the server when you switch.</p>
+              <p className="mt-3 text-xs text-[var(--muted)]">Choose from eight cities. Each city has its own sample customer, shop, rider, shops, menu, and order history.</p>
               <form onSubmit={onLogin} className="mt-5 grid gap-3">
                 <input value={email} onChange={(event) => setEmail(event.target.value)} type="email" required placeholder="Email" className="field" />
                 <input value={password} onChange={(event) => setPassword(event.target.value)} type="password" required placeholder="Password" className="field" />

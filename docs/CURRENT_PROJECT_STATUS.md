@@ -11,14 +11,14 @@ The Halo web application and shared Expo mobile source are usable as multi-role 
 | Verification | Result |
 | --- | --- |
 | `npx tsc --noEmit` | PASS |
-| `npm test` | 9 PASS |
-| `npm run test:flow` | 4 PASS |
+| `npm test` | 10 PASS |
+| `npm run test:flow` | 5 PASS |
 | `npm run build` | PASS |
 | API health endpoint | PASS |
 | Expo Android JavaScript export | PASS |
 | Expo iOS JavaScript export | PASS |
 | Customer-to-rider browser workflow | PASS |
-| Android preview APK | PASS — ARM64, 20.7 MB, debug-key signed; offline demo accounts included |
+| Android preview APK | PASS — ARM64, debug-key signed; shared city demo accounts included |
 | Play Store-signed APK / AAB | NOT BUILT |
 | Signed iOS archive / IPA | NOT BUILT |
 | APK signature and package metadata | PASS — `app.halo.delivery` |
@@ -39,10 +39,12 @@ The Halo web application and shared Expo mobile source are usable as multi-role 
 - Vendor product add/edit/remove and shop open/close controls
 - Mobile customer, vendor, rider, and read-only admin flows using the shared API
 - Offline mobile demo mode for customer, vendor, rider, and admin; sample screens/actions do not require a server
+- Shared demo data: 8 cities, 64 shops, 256 menu items, 25 role profiles, and 32 sample orders
+- Shared category photos and city-specific role accounts in the web app and mobile APK
 - Mobile menu item management and four-digit handover validation
 - Browser end-to-end order flow: customer order, vendor accept/prepare/ready, rider claim/pickup/en-route, verified delivery
 - Session expiry and same-origin API behavior
-- Android preview APK: [`build/android/Halo-preview-arm64.apk`](../build/android/Halo-preview-arm64.apk), signed with the generated debug key; live account sign-in still requires a reachable HTTPS API URL
+- Android preview APK: [`build/android/Halo-preview-arm64.apk`](../build/android/Halo-preview-arm64.apk), signed with the generated debug key; demo mode works offline while live account sign-in still requires a reachable HTTPS API URL
 
 ## UI-only or mocked
 

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { buildWorld } from "./catalog";
+import { buildDemoOrders, buildDemoProfiles, buildWorld, CITIES, COVERS, demoCredentials } from "./catalog";
+import { createDemoCatalog } from "../../mobile/src/demo";
 import { acceptHandover, applyAction, availableActions, haversine, matchCity, nearestCity, priceOrder } from "./logic";
 import type { Order } from "./types";
 
@@ -86,5 +87,33 @@ describe("catalog", () => {
     assert.equal(world.products.length, 256);
     assert.equal(new Set(world.shops.map((shop) => shop.id)).size, 64);
     assert.equal(world.shops.find((shop) => shop.id === "shop_bengaluru_food")?.open, true);
+  });
+
+  it("shares city-specific demo accounts, images, menus, and orders across roles", () => {
+    const world = buildWorld();
+    const profiles = buildDemoProfiles();
+    const orders = buildDemoOrders(world.shops, world.products, profiles);
+
+    assert.equal(profiles.length, CITIES.length * 3 + 1);
+    assert.equal(orders.length, CITIES.length * 4);
+    assert.ok(world.shops.every((shop) => shop.image === COVERS[shop.category]));
+    assert.ok(world.products.every((product) => product.image === COVERS[world.shops.find((shop) => shop.id === product.shopId)!.category]));
+
+    for (const city of CITIES) {
+      for (const role of ["customer", "vendor", "rider"] as const) {
+        const profile = profiles.find((item) => item.role === role && item.cityId === city.id);
+        assert.ok(profile, `missing ${role} demo profile in ${city.name}`);
+        assert.equal(demoCredentials(role, city.id).email, profile.email);
+        const demo = createDemoCatalog(role, city.id);
+        assert.equal(demo.user.id, profile.id);
+        assert.ok(demo.shops.some((shop) => shop.cityId === city.id));
+        assert.ok(demo.products.some((product) => product.shopId === `shop_${city.id}_food`));
+      }
+
+      const cityOrders = orders.filter((order) => order.address.city === city.name);
+      assert.deepEqual(new Set(cityOrders.map((order) => order.status)), new Set(["placed", "ready", "on_the_way", "delivered"]));
+    }
+
+    assert.equal(createDemoCatalog("admin").orders.length, orders.length);
   });
 });

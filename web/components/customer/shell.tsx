@@ -190,7 +190,7 @@ function Row({ label, value }: { label: string; value: string }) {
 }
 
 export function DemoRoles() {
-  const { user, enterDemo } = useHalo();
+  const { user, cityId, enterDemo } = useHalo();
   const router = useRouter();
   if (!user?.email.endsWith("@halo.app")) return null;
   const items: { role: "customer" | "vendor" | "rider" | "admin"; label: string }[] = [
@@ -208,7 +208,7 @@ export function DemoRoles() {
           className={cn("rounded-full px-2.5 py-1", user.role === item.role && "bg-white")}
           onClick={() => {
             if (user.role === item.role) return;
-            void enterDemo(item.role).then((next) => router.push(homeFor(next.role)));
+            void enterDemo(item.role, user.cityId ?? cityId).then((next) => router.push(homeFor(next.role)));
           }}
         >
           {item.label}
