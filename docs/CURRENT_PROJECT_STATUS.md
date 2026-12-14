@@ -2,9 +2,9 @@
 
 ## Executive status
 
-**PARTIAL / NOT PRODUCTION-READY**
+**DEMO-READY / NOT PRODUCTION-READY**
 
-The Halo web application and shared Expo mobile source are usable as multi-role demonstrations. The system has no production database, real payment or OTP provider, or signed native release builds.
+The Halo web application and shared Expo mobile source are usable as multi-role demonstrations. The system has no production database, real payment or OTP provider, or production-signed native release builds.
 
 ## Verified state
 
@@ -18,9 +18,12 @@ The Halo web application and shared Expo mobile source are usable as multi-role 
 | Expo Android JavaScript export | PASS |
 | Expo iOS JavaScript export | PASS |
 | Customer-to-rider browser workflow | PASS |
-| Signed APK / AAB | NOT BUILT |
+| Android preview APK | PASS — ARM64, 20.7 MB, debug-key signed |
+| Play Store-signed APK / AAB | NOT BUILT |
 | Signed iOS archive / IPA | NOT BUILT |
-| Android SDK | NOT AVAILABLE |
+| APK signature and package metadata | PASS — `app.halo.delivery` |
+| APK installed and launched on device | NOT TESTED — no device/emulator connected |
+| Android SDK | AVAILABLE — local ARM64 release build succeeded |
 | macOS / Xcode | NOT AVAILABLE |
 | EAS release build | BLOCKED: Expo account authentication required |
 
@@ -38,6 +41,7 @@ The Halo web application and shared Expo mobile source are usable as multi-role 
 - Mobile menu item management and four-digit handover validation
 - Browser end-to-end order flow: customer order, vendor accept/prepare/ready, rider claim/pickup/en-route, verified delivery
 - Session expiry and same-origin API behavior
+- Android preview APK: [`build/android/Halo-preview-arm64.apk`](../build/android/Halo-preview-arm64.apk), signed with the generated debug key and requiring a reachable HTTPS API URL
 
 ## UI-only or mocked
 

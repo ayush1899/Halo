@@ -39,10 +39,22 @@ npx eas-cli build --platform ios --profile production
 
 EAS will prompt for Android signing configuration and Apple Developer credentials when required. Never commit signing keys, provisioning profiles, or credentials.
 
+## Local Android preview APK
+
+The checked-in [`ARM64 preview APK`](../build/android/Halo-preview-arm64.apk) was built locally on Windows with JDK 17, Android platform 37.2, Build Tools 37.0.0, and NDK 27.1.12297006. To rebuild after generating the native project:
+
+```powershell
+npx expo prebuild --platform android
+cd android
+.\gradlew.bat assembleRelease -PreactNativeArchitectures=arm64-v8a --no-daemon --console=plain
+```
+
+The generated release variant uses the Android debug key. It is suitable for preview installation, not Play Store distribution; configure a private release keystore before producing a production release. The APK needs a reachable HTTPS API URL configured through `EXPO_PUBLIC_API_URL` or the login screen. Device/emulator installation and launch have not been tested.
+
 For a directly installable test APK, use the `preview` profile:
 
 ```powershell
 npx eas-cli build --platform android --profile preview
 ```
 
-The Windows development environment cannot locally compile Android without an Android SDK or iOS without macOS/Xcode. No signed APK, AAB, IPA, or Xcode archive is included until the corresponding cloud/local builds complete. A release API must be deployed over HTTPS; the repository's JSON-backed API is not a production host.
+Local Android builds require an Android SDK; local iOS builds still require macOS/Xcode. No AAB, IPA, or Xcode archive is included. A release API must be deployed over HTTPS; the repository's JSON-backed API is not a production host.
